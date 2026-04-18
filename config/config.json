@@ -1,0 +1,6 @@
+{
+  "appName": "HR Manager",
+  "databaseFile": "database.db",
+  "backupFolder": "backup",
+  "roles": ["Admin", "HR", "IT", "Viewer"]
+}

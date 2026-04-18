@@ -1,0 +1,9 @@
+node_modules/
+dist/
+out/
+*.log
+*.db-shm
+*.db-wal
+.DS_Store
+.vscode/
+.env
