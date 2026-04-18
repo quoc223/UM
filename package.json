@@ -5,8 +5,9 @@
   "description": "Offline HR and device transfer manager (Electron + React + SQLite)",
   "main": "dist/main/index.js",
   "scripts": {
-    "dev": "echo \"TODO: wire Electron + React dev workflow\"",
-    "build": "echo \"TODO: build main + renderer\"",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "dist": "echo \"TODO: package with electron-builder\"",
     "seed:db": "tsx main/database/seed-sqlite.ts"
   },
@@ -18,7 +19,9 @@
     "@types/node": "^24.0.1",
     "@types/react": "^18.3.11",
     "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.2",
     "tsx": "^4.19.2",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "vite": "^5.4.10"
   }
 }

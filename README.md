@@ -9,6 +9,17 @@ Desktop app quan ly nhan su, thiet bi va quy trinh di doi may.
 - `exports/`: Tep Excel xuat ra
 - `config/`: Cau hinh app
 
+## Chay UI
+
+1. Cai dependencies:
+	- `npm install`
+2. Chay UI local:
+	- `npm run dev`
+3. Build ban web de kiem tra:
+	- `npm run build`
+4. Preview ban build:
+	- `npm run preview`
+
 ## Module nghiep vu
 
 - Dashboard

@@ -3,20 +3,24 @@ import React from "react";
 type SidebarProps = {
   items: string[];
   selectedItem?: string;
+  onSelect?: (item: string) => void;
 };
 
-export function Sidebar({ items, selectedItem }: SidebarProps): JSX.Element {
+export function Sidebar({ items, selectedItem, onSelect }: SidebarProps): JSX.Element {
   return (
     <aside style={sidebarStyle}>
       <h2 style={titleStyle}>HR Manager</h2>
       <p style={subtitleStyle}>Quản lý nội bộ</p>
       <ul style={listStyle}>
         {items.map((item) => (
-          <li
-            key={item}
-            style={item === selectedItem ? activeItemStyle : itemStyle}
-          >
-            {item}
+          <li key={item}>
+            <button
+              type="button"
+              onClick={() => onSelect?.(item)}
+              style={item === selectedItem ? activeItemStyle : itemStyle}
+            >
+              {item}
+            </button>
           </li>
         ))}
       </ul>
@@ -56,12 +60,16 @@ const listStyle: React.CSSProperties = {
 };
 
 const itemStyle: React.CSSProperties = {
+  width: "100%",
   padding: "10px 12px",
   borderRadius: "10px",
   color: "#d9ecf6",
   fontSize: "14px",
   fontWeight: 500,
-  backgroundColor: "rgba(255, 255, 255, 0.06)"
+  backgroundColor: "rgba(255, 255, 255, 0.06)",
+  border: "1px solid transparent",
+  textAlign: "left",
+  cursor: "pointer"
 };
 
 const activeItemStyle: React.CSSProperties = {
