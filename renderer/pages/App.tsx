@@ -1,122 +1,50 @@
-import React, { useMemo, useState } from "react";
-import { Sidebar } from "../components/Sidebar";
-import { useSeedTables } from "../hooks/useSeedTables";
-import {
-  contentStyle,
-  descriptionStyle,
-  headerStyle,
-  headlineStyle,
-  layoutStyle,
-  panelStyle,
-  statCardStyle,
-  statLabelStyle,
-  statsGridStyle,
-  statValueStyle
-} from "../theme/dashboardTheme";
+import React, { useState } from "react";
+import { Sidebar, MENU_ITEMS } from "../components/Sidebar";
+import { useDeviceManager } from "../hooks/useDeviceManager";
+import { DashboardPage } from "./DashboardPage";
 import { DevicesPage } from "./DevicesPage";
+import { UsersPage } from "./UsersPage";
 import { EmployeesPage } from "./EmployeesPage";
-
-const modules = [
-  "Bảng điều khiển",
-  "Nhân sự",
-  "Thiết bị",
-  "Di dời máy",
-  "Báo cáo",
-  "Cài đặt"
-] as const;
-
-type ModuleName = (typeof modules)[number];
+import { TransfersPage } from "./TransfersPage";
+import { ReportsPage } from "./ReportsPage";
+import "../styles.css";
 
 export function App(): JSX.Element {
-  const [activeModule, setActiveModule] = useState<ModuleName>("Bảng điều khiển");
-  const { devices, employees } = useSeedTables();
-  const accountingUsers = employees.filter(
-    (item) => item.has_accounting_software === 1
-  ).length;
-  const unassignedDevices = devices.filter((item) => !item.assigned_to).length;
+  const [activeModule, setActiveModule] = useState("dashboard");
+  const mgr = useDeviceManager();
 
-  const content = useMemo(() => {
-    if (activeModule === "Nhân sự") {
-      return (
-        <div style={panelStyle}>
-          <EmployeesPage />
-        </div>
-      );
-    }
-
-    if (activeModule === "Thiết bị") {
-      return (
-        <div style={panelStyle}>
-          <DevicesPage />
-        </div>
-      );
-    }
-
-    if (activeModule === "Bảng điều khiển") {
-      return (
-        <>
-          <section style={statsGridStyle}>
-            <div style={statCardStyle}>
-              <p style={statLabelStyle}>Tổng nhân sự</p>
-              <strong style={statValueStyle}>{employees.length}</strong>
-            </div>
-            <div style={statCardStyle}>
-              <p style={statLabelStyle}>Tổng thiết bị</p>
-              <strong style={statValueStyle}>{devices.length}</strong>
-            </div>
-            <div style={statCardStyle}>
-              <p style={statLabelStyle}>Có phần mềm kế toán</p>
-              <strong style={statValueStyle}>{accountingUsers}</strong>
-            </div>
-            <div style={statCardStyle}>
-              <p style={statLabelStyle}>Thiết bị chưa gán</p>
-              <strong style={statValueStyle}>{unassignedDevices}</strong>
-            </div>
-          </section>
-          <div style={panelStyle}>
-            <EmployeesPage />
-          </div>
-          <div style={panelStyle}>
-            <DevicesPage />
-          </div>
-        </>
-      );
-    }
-
+  if (!mgr.ready) {
     return (
-      <div style={panelStyle}>
-        <h2 style={{ marginTop: 0 }}>{activeModule}</h2>
-        <p style={{ marginBottom: 0, color: "#4b6472" }}>
-          Màn hình đang được hoàn thiện. Dữ liệu nền đã sẵn sàng để triển khai
-          tiếp nghiệp vụ chi tiết.
-        </p>
+      <div style={{display:"flex", alignItems:"center", justifyContent:"center", height:"100vh", background:"var(--bg-primary)", color:"var(--text-muted)", fontSize:"15px", gap:"10px"}}>
+        <span style={{animation:"pulse 1.5s infinite"}}>⏳</span> Đang khởi tạo cơ sở dữ liệu...
       </div>
     );
-  }, [
-    accountingUsers,
-    activeModule,
-    devices.length,
-    employees.length,
-    unassignedDevices
-  ]);
+  }
+
+  const activeLabel = MENU_ITEMS.find(m => m.key === activeModule)?.label ?? "";
 
   return (
-    <div style={layoutStyle}>
-      <Sidebar
-        items={[...modules]}
-        selectedItem={activeModule}
-        onSelect={(item) => setActiveModule(item as ModuleName)}
-      />
-      <main style={contentStyle}>
-        <header style={headerStyle}>
-          <h1 style={headlineStyle}>{activeModule}</h1>
-          <p style={descriptionStyle}>
-            Dữ liệu đang đọc trực tiếp từ seed nội bộ và hiển thị theo cấu trúc
-            nghiệp vụ.
-          </p>
+    <div className="app-layout">
+      <Sidebar items={MENU_ITEMS} selected={activeModule} onSelect={setActiveModule} />
+      <main className="app-main">
+        <header className="app-header">
+          <h1>{activeLabel}</h1>
+          <div className="header-actions">
+            <span className="text-muted text-sm">{mgr.stats.total} thiết bị · {mgr.stats.inUse} đang dùng · {mgr.accounts.length} tài khoản</span>
+          </div>
         </header>
-
-        {content}
+        <div className="app-content">
+          {activeModule === "dashboard" && (
+            <DashboardPage devices={mgr.devices} departments={mgr.departments} transfers={mgr.transfers} stats={mgr.stats}
+              onTransfer={mgr.transferDevice} onEditDevice={mgr.editDevice}
+              onAddDept={mgr.addDept} onEditDept={mgr.editDept} onDeleteDept={mgr.deleteDept} />
+          )}
+          {activeModule === "devices" && <DevicesPage devices={mgr.devices} onAdd={mgr.addDevice} onEdit={mgr.editDevice} onDelete={mgr.deleteDevice} />}
+          {activeModule === "users" && <UsersPage accounts={mgr.accounts} departments={mgr.departments} onAdd={mgr.addAccount} onEdit={mgr.editAccount} onDelete={mgr.deleteAccount} />}
+          {activeModule === "employees" && <EmployeesPage employees={mgr.employees} onAdd={mgr.addEmployee} onEdit={mgr.editEmployee} onDelete={mgr.deleteEmployee} />}
+          {activeModule === "history" && <TransfersPage transfers={mgr.transfers} departments={mgr.departments} />}
+          {activeModule === "reports" && <ReportsPage devices={mgr.devices} transfers={mgr.transfers} departments={mgr.departments} />}
+        </div>
       </main>
     </div>
   );

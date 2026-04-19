@@ -4,7 +4,6 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "jsx": "react-jsx",
-    "types": ["node", "react", "react-dom"],
     "strict": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,

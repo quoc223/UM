@@ -1,3 +1,5 @@
+// This hook is deprecated - use useDeviceManager instead.
+// Kept for backwards compatibility.
 import { useMemo } from "react";
 import {
   buildSeedDevices,
@@ -9,7 +11,6 @@ export function useSeedTables() {
   return useMemo(() => {
     const devices = buildSeedDevices(rawAssignmentRows);
     const employees = buildSeedEmployees(rawAssignmentRows);
-
     return { devices, employees };
   }, []);
 }

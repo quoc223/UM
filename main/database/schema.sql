@@ -1,51 +1,53 @@
-CREATE TABLE employees (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    employee_code TEXT UNIQUE,
-    name TEXT,
-    department_id TEXT,
-    position TEXT,
-    email TEXT,
-    phone TEXT,
-    device_id TEXT,
-    account_name TEXT,
-    has_accounting_software INTEGER DEFAULT 0,
-    created_at TEXT,
-    updated_at TEXT
-);
+-- Enable foreign keys
+PRAGMA foreign_keys = ON;
 
-CREATE TABLE departments (
+CREATE TABLE IF NOT EXISTS departments (
     id TEXT PRIMARY KEY,
-    name TEXT
+    name TEXT NOT NULL,
+    "group" TEXT NOT NULL,
+    color TEXT NOT NULL DEFAULT '#3b82f6'
 );
 
-CREATE TABLE devices (
+CREATE TABLE IF NOT EXISTS accounts (
     id TEXT PRIMARY KEY,
-    device_name TEXT,
-    device_type TEXT,
-    serial_number TEXT,
-    purchase_date TEXT,
-    department_id TEXT,
-    assigned_to TEXT,
-    status TEXT DEFAULT 'ACTIVE'
+    department_code TEXT NOT NULL REFERENCES departments(id) ON UPDATE CASCADE,
+    assigned_device TEXT NOT NULL DEFAULT '',
+    assigned_user TEXT NOT NULL DEFAULT '',
+    is_active INTEGER NOT NULL DEFAULT 0
 );
 
-CREATE TABLE device_transfers (
+CREATE TABLE IF NOT EXISTS devices (
+    id TEXT PRIMARY KEY,
+    device_name TEXT NOT NULL,
+    device_type TEXT NOT NULL,
+    account_name TEXT REFERENCES accounts(id) ON UPDATE CASCADE ON DELETE SET NULL,
+    secondary_user TEXT NOT NULL DEFAULT '',
+    snapshot_date TEXT NOT NULL DEFAULT '',
+    hardware_info TEXT NOT NULL DEFAULT '',
+    suggestion TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS employees (
+    employee_code TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    department_code TEXT NOT NULL REFERENCES departments(id) ON UPDATE CASCADE,
+    account_name TEXT REFERENCES accounts(id) ON UPDATE CASCADE ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS transfers (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    device_id TEXT,
-    from_account TEXT,
-    from_dept_id TEXT,
-    from_user TEXT,
-    to_account TEXT,
-    to_dept_id TEXT,
-    to_user TEXT,
-    transfer_date TEXT,
-    expected_return TEXT,
-    actual_return TEXT,
-    reason TEXT,
-    transferred_by TEXT,
-    status TEXT DEFAULT 'DANG_MUON',
-    notes TEXT
+    device_id TEXT NOT NULL,
+    from_dept TEXT NOT NULL,
+    to_dept TEXT NOT NULL,
+    from_user TEXT NOT NULL DEFAULT '',
+    to_user TEXT NOT NULL DEFAULT '',
+    date TEXT NOT NULL,
+    note TEXT NOT NULL DEFAULT ''
 );
 
-CREATE INDEX idx_device ON device_transfers(device_id);
-CREATE INDEX idx_status ON device_transfers(status);
+CREATE INDEX IF NOT EXISTS idx_device_account ON devices(account_name);
+CREATE INDEX IF NOT EXISTS idx_device_name ON devices(device_name);
+CREATE INDEX IF NOT EXISTS idx_employee_account ON employees(account_name);
+CREATE INDEX IF NOT EXISTS idx_employee_dept ON employees(department_code);
+CREATE INDEX IF NOT EXISTS idx_account_dept ON accounts(department_code);
+CREATE INDEX IF NOT EXISTS idx_transfer_device ON transfers(device_id);
